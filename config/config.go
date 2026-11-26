@@ -16,6 +16,8 @@ package config
 import (
 	"encoding/json"
 	"os"
+
+	"github.com/google/renameio/v2"
 )
 
 // ReadJSON reads and parses a JSON configuration file.
@@ -39,18 +41,23 @@ func ReadJSON(file string, dst interface{}) error {
 
 // WriteJSON writes data into the specified file.
 // If the file does not exist, the file will be created.
+// The file is replaced atomically, to avoid partial writes.
 func WriteJSON(file string, dst interface{}) error {
-	configFile, err := os.OpenFile(file, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0666)
+	configFile, err := renameio.NewPendingFile(file,
+		renameio.WithPermissions(0666), renameio.WithExistingPermissions())
 	if err != nil {
 		return err
 	}
+	defer func() {
+		// Ignore error here. There is nothing we can do.
+		_ = configFile.Cleanup()
+	}()
 
 	jsonParser := json.NewEncoder(configFile)
 	err = jsonParser.Encode(dst)
-	configFile.Close()
 	if err != nil {
 		return err
 	}
 
-	return nil
+	return configFile.CloseAtomicallyReplace()
 }

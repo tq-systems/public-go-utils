@@ -1,1 +1,5 @@
 ## [{{ version }}]
+### Fixed
+- config: WriteJSON replaces the file atomically, so a crash or power
+  loss during writing no longer leaves an empty or partially written
+  file.
