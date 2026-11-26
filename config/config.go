@@ -21,7 +21,7 @@ import (
 )
 
 // ReadJSON reads and parses a JSON configuration file.
-func ReadJSON(file string, dst interface{}) error {
+func ReadJSON(file string, dst any) error {
 	// Open file for reading
 	configFile, err := os.Open(file)
 	if err != nil {
@@ -42,7 +42,7 @@ func ReadJSON(file string, dst interface{}) error {
 // WriteJSON writes data into the specified file.
 // If the file does not exist, the file will be created.
 // The file is replaced atomically, to avoid partial writes.
-func WriteJSON(file string, dst interface{}) error {
+func WriteJSON(file string, dst any) error {
 	configFile, err := renameio.NewPendingFile(file,
 		renameio.WithPermissions(0666), renameio.WithExistingPermissions())
 	if err != nil {

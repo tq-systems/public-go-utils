@@ -52,105 +52,105 @@ func InitLogger(level string, logToConsole bool) {
 }
 
 // Debug prints a message with debug priority
-func Debug(args ...interface{}) {
+func Debug(args ...any) {
 	logMessage(syslog.LOG_DEBUG, args...)
 }
 
 // Debugf formats a message with debug priority
-func Debugf(format string, args ...interface{}) {
+func Debugf(format string, args ...any) {
 	logfMessage(syslog.LOG_DEBUG, format, args...)
 }
 
 // Info prints a message with info priority
-func Info(args ...interface{}) {
+func Info(args ...any) {
 	logMessage(syslog.LOG_INFO, args...)
 }
 
 // Infof formats a message with info priority
-func Infof(format string, args ...interface{}) {
+func Infof(format string, args ...any) {
 	logfMessage(syslog.LOG_INFO, format, args...)
 }
 
 // Notice prints a message with notice priority
-func Notice(args ...interface{}) {
+func Notice(args ...any) {
 	logMessage(syslog.LOG_NOTICE, args...)
 }
 
 // Noticef formats a message with notice priority
-func Noticef(format string, args ...interface{}) {
+func Noticef(format string, args ...any) {
 	logfMessage(syslog.LOG_NOTICE, format, args...)
 }
 
 // Warning prints a message with warning priority
-func Warning(args ...interface{}) {
+func Warning(args ...any) {
 	logMessage(syslog.LOG_WARNING, args...)
 }
 
 // Warningf formats a message with warning priority
-func Warningf(format string, args ...interface{}) {
+func Warningf(format string, args ...any) {
 	logfMessage(syslog.LOG_WARNING, format, args...)
 }
 
 // Error prints a message with error priority
-func Error(args ...interface{}) {
+func Error(args ...any) {
 	logMessage(syslog.LOG_ERR, args...)
 }
 
 // Errorf formats a message with error priority
-func Errorf(format string, args ...interface{}) {
+func Errorf(format string, args ...any) {
 	logfMessage(syslog.LOG_ERR, format, args...)
 }
 
 // Critical prints a message with critial priority
-func Critical(args ...interface{}) {
+func Critical(args ...any) {
 	logMessage(syslog.LOG_CRIT, args...)
 }
 
 // Criticalf formats a message with critial priority
-func Criticalf(format string, args ...interface{}) {
+func Criticalf(format string, args ...any) {
 	logfMessage(syslog.LOG_CRIT, format, args...)
 }
 
 // Fatal prints a message with critial priority and calls os.Exit(1)
-func Fatal(args ...interface{}) {
+func Fatal(args ...any) {
 	Critical(args...)
 	os.Exit(1)
 }
 
 // Fatalf formats a message with critial priority and calls os.Exit(1)
-func Fatalf(format string, args ...interface{}) {
+func Fatalf(format string, args ...any) {
 	Criticalf(format, args...)
 	os.Exit(1)
 }
 
 // Panic prints a message with critial priority and calls panic()
-func Panic(args ...interface{}) {
+func Panic(args ...any) {
 	s := fmt.Sprint(args...)
 	Critical(s)
 	panic(s)
 }
 
 // Panicf formats a message with critial priority and calls panic()
-func Panicf(format string, args ...interface{}) {
+func Panicf(format string, args ...any) {
 	s := fmt.Sprintf(format, args...)
 	Critical(s)
 	panic(s)
 }
 
 // ConfigurationChangeInternalControl logs a message with notice priority indicating a configuration changed by internal control algorithms
-func ConfigurationChangeInternalControl(format string, args ...interface{}) {
+func ConfigurationChangeInternalControl(format string, args ...any) {
 	Noticef("Configuration changed by internal control: %v", fmt.Sprintf(format, args...))
 }
 
 // ConfigurationChangeUser logs a message with notice priority indicating a configuration changed by the user
 // e.g. via web interface (REST requests)
-func ConfigurationChangeUser(format string, args ...interface{}) {
+func ConfigurationChangeUser(format string, args ...any) {
 	Noticef("Configuration changed by user: %v", fmt.Sprintf(format, args...))
 }
 
 // ConfigurationChangeExternalControl logs a message with notice priority indicating a configuration changed by external control
 // e.g. by another app via DBUS or machine-to-machine interface such as modbus
-func ConfigurationChangeExternalControl(format string, args ...interface{}) {
+func ConfigurationChangeExternalControl(format string, args ...any) {
 	Noticef("Configuration changed by external control: %v", fmt.Sprintf(format, args...))
 }
 
@@ -177,7 +177,7 @@ func logSyslog(priority syslog.Priority, message string) {
 	}
 }
 
-func logMessage(priority syslog.Priority, args ...interface{}) {
+func logMessage(priority syslog.Priority, args ...any) {
 	if priority > logLevel {
 		return
 	}
@@ -189,7 +189,7 @@ func logMessage(priority syslog.Priority, args ...interface{}) {
 	}
 }
 
-func logfMessage(priority syslog.Priority, format string, args ...interface{}) {
+func logfMessage(priority syslog.Priority, format string, args ...any) {
 	if priority > logLevel {
 		return
 	}

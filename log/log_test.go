@@ -125,7 +125,7 @@ func TestNotLoggedf(t *testing.T) {
 	testNotLoggedf("critical", Errorf, "Errorf", t)
 }
 
-func testNotLogged(loglevelToLog string, fn func(...interface{}), fnName string, t *testing.T) {
+func testNotLogged(loglevelToLog string, fn func(...any), fnName string, t *testing.T) {
 
 	defer func() {
 		if r := recover(); r != nil {
@@ -138,7 +138,7 @@ func testNotLogged(loglevelToLog string, fn func(...interface{}), fnName string,
 	testLoglevel(loglevelToLog, fn, t)
 }
 
-func testLoglevel(loglevelToLog string, fn func(...interface{}), t *testing.T) {
+func testLoglevel(loglevelToLog string, fn func(...any), t *testing.T) {
 
 	err := outputcapturer.StartCaptureStderr(1)
 	if err != nil {
@@ -158,7 +158,7 @@ func testLoglevel(loglevelToLog string, fn func(...interface{}), t *testing.T) {
 	}
 }
 
-func testNotLoggedf(loglevelToLog string, fn func(string, ...interface{}), fnName string, t *testing.T) {
+func testNotLoggedf(loglevelToLog string, fn func(string, ...any), fnName string, t *testing.T) {
 
 	defer func() {
 		if r := recover(); r != nil {
@@ -171,7 +171,7 @@ func testNotLoggedf(loglevelToLog string, fn func(string, ...interface{}), fnNam
 	testLoglevelf(loglevelToLog, fn, t)
 }
 
-func testLoglevelf(loglevelToLog string, fn func(string, ...interface{}), t *testing.T) {
+func testLoglevelf(loglevelToLog string, fn func(string, ...any), t *testing.T) {
 
 	err := outputcapturer.StartCaptureStderr(1)
 	if err != nil {
@@ -189,7 +189,7 @@ func testLoglevelf(loglevelToLog string, fn func(string, ...interface{}), t *tes
 func TestConfigurationChangeFunctions(t *testing.T) {
 	tests := []struct {
 		name     string
-		fn       func(string, ...interface{})
+		fn       func(string, ...any)
 		loglevel string
 	}{
 		{
@@ -235,7 +235,7 @@ func TestConfigurationChangeFunctions(t *testing.T) {
 func TestConfigurationChangeFunctionsNotLogged(t *testing.T) {
 	tests := []struct {
 		name     string
-		fn       func(string, ...interface{})
+		fn       func(string, ...any)
 		fnName   string
 		loglevel string
 	}{

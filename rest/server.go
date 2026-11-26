@@ -40,7 +40,7 @@ type Server struct {
 type Route struct {
 	Method  string
 	Pattern string
-	Role    interface{}
+	Role    any
 	Handler func(r *http.Request) *Response
 }
 
@@ -109,7 +109,7 @@ func (srv *Server) GetRouter() *mux.Router {
 }
 
 // CheckAuth proofs authorization
-func CheckAuth(role interface{}, authorization string) error {
+func CheckAuth(role any, authorization string) error {
 	authSplit := strings.Split(authorization, " ")
 	if len(authSplit) != 2 || authSplit[0] != "Bearer" {
 		return errors.New("invalid authorization token")
@@ -126,7 +126,7 @@ func CheckAuth(role interface{}, authorization string) error {
 	return nil
 }
 
-func (srv *Server) handleAuthorized(role interface{}, handler func(w http.ResponseWriter, r *http.Request) *Response, w http.ResponseWriter, r *http.Request) *Response {
+func (srv *Server) handleAuthorized(role any, handler func(w http.ResponseWriter, r *http.Request) *Response, w http.ResponseWriter, r *http.Request) *Response {
 	if CheckAuth(role, r.Header.Get("Authorization")) != nil {
 		return NewEmptyResponseWithStatus(http.StatusUnauthorized)
 	}
@@ -135,7 +135,7 @@ func (srv *Server) handleAuthorized(role interface{}, handler func(w http.Respon
 }
 
 // AddHandlerWithWriter adds a handler with writer
-func (srv *Server) AddHandlerWithWriter(method string, pattern string, role interface{}, handler func(w http.ResponseWriter, r *http.Request) *Response) *mux.Route {
+func (srv *Server) AddHandlerWithWriter(method string, pattern string, role any, handler func(w http.ResponseWriter, r *http.Request) *Response) *mux.Route {
 	return srv.AddAuthRouteWithWriter(method, pattern, role, handler)
 }
 
@@ -145,7 +145,7 @@ func (srv *Server) AddHandler(method string, pattern string, role string, handle
 }
 
 // AddAuthRouteWithWriter adds authorization route with writer
-func (srv *Server) AddAuthRouteWithWriter(method string, pattern string, role interface{}, handler func(w http.ResponseWriter, r *http.Request) *Response) *mux.Route {
+func (srv *Server) AddAuthRouteWithWriter(method string, pattern string, role any, handler func(w http.ResponseWriter, r *http.Request) *Response) *mux.Route {
 	return srv.AddRouteWithWriter(method, pattern, func(w http.ResponseWriter, r *http.Request) *Response {
 		return srv.handleAuthorized(role, handler, w, r)
 	})
@@ -156,7 +156,7 @@ func (srv *Server) AddAuthRouteWithWriter(method string, pattern string, role in
 //	srv := rest.MakeServer("/api")
 //	srv.AddAuthRoute("GET", "/json", "user", <callback>)
 //	srv.AddAuthRoute("GET", "/json", []string{"user", "api"}, <callback>)
-func (srv *Server) AddAuthRoute(method string, pattern string, role interface{}, handler func(r *http.Request) *Response) *mux.Route {
+func (srv *Server) AddAuthRoute(method string, pattern string, role any, handler func(r *http.Request) *Response) *mux.Route {
 	return srv.AddAuthRouteWithWriter(method, pattern, role, func(w http.ResponseWriter, r *http.Request) *Response {
 		return handler(r)
 	})
@@ -240,7 +240,7 @@ func (srv *Server) AddHandlerWS(method string, pattern string, wsRole string, ha
 }
 
 // AddAuthSocket upgrades and authorizes connection
-func (srv *Server) AddAuthSocket(method string, pattern string, wsRole interface{}, handler func(r *http.Request, ws *websocket.Conn) uint16) *mux.Route {
+func (srv *Server) AddAuthSocket(method string, pattern string, wsRole any, handler func(r *http.Request, ws *websocket.Conn) uint16) *mux.Route {
 	handle := func(w http.ResponseWriter, r *http.Request) {
 		var upgrader websocket.Upgrader
 		conn, err := upgrader.Upgrade(w, r, nil)
@@ -267,7 +267,7 @@ func (srv *Server) AddAuthSocket(method string, pattern string, wsRole interface
 	return srv.router.HandleFunc(srv.baseURL+pattern, handle).Methods(method)
 }
 
-func checkAuth(role interface{}, conn *websocket.Conn) error {
+func checkAuth(role any, conn *websocket.Conn) error {
 	msgtype, msg, err := conn.ReadMessage()
 	if err != nil {
 		return fmt.Errorf("unable to read message: %v", err)

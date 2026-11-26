@@ -221,13 +221,11 @@ func TestBroker(t *testing.T) {
 		}
 		defer clientSub.Close()
 
-		waitGroup.Add(1)
-		go func() {
+		waitGroup.Go(func() {
 
 			_, err := clientSub.Subscribe("", waitForMessage(t, waitGroup, nil))
 			assert.NotNil(t, err)
-			waitGroup.Done()
-		}()
+		})
 
 		// Wait for the subscription process to finish in a timely manner
 		// The test succeeds if we do not timeout here
@@ -244,13 +242,11 @@ func TestBroker(t *testing.T) {
 		}
 		defer clientSub.Close()
 
-		waitGroup.Add(1)
-		go func() {
+		waitGroup.Go(func() {
 
 			_, err := clientSub.Subscribe(topic, nil)
 			assert.NotNil(t, err)
-			waitGroup.Done()
-		}()
+		})
 
 		// Wait for the subscription process to finish in a timely manner
 		// The test succeeds if we do not timeout here
