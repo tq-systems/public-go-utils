@@ -1,6 +1,6 @@
 module github.com/tq-systems/public-go-utils/v3
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/godbus/dbus/v5 v5.2.4
