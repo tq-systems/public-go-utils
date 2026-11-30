@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 TQ-Systems GmbH <license@tq-group.com>, D-82229
+ * Copyright (c) 2021-2026 TQ-Systems GmbH <license@tq-group.com>, D-82229
  * Seefeld, Germany. All rights reserved.
  * Author: Christoph Krutz and the Energy Manager development team
  *
