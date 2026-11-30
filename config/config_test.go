@@ -105,6 +105,22 @@ func TestStore_WriteJSON_WithoutHistory(t *testing.T) {
 	}
 }
 
+func TestStore_WriteJSON_SkipsUnchangedContent(t *testing.T) {
+	store := config.NewDefaultStore()
+	configFile := writeVersions(t, store, 2) // Write config 0 and 1.
+
+	// Write config 1 again; nothing should be written here:
+	if err := store.WriteJSON(configFile, file{Config: "1"}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Ensure that config 1 did not move to the history:
+	expected := []string{`{"config":"0"}` + "\n"}
+	if history := readHistory(t, configFile); !slices.Equal(history, expected) {
+		t.Errorf("history is %q, expected %q", history, expected)
+	}
+}
+
 // writeVersions writes the versions 0 to n-1 into a new config.json and
 // returns its path.
 func writeVersions(t testing.TB, store *config.Store, n int) string {

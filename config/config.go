@@ -14,6 +14,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -85,12 +86,22 @@ func ReadJSON(file string, dst any) error {
 // If the file does not exist, the file will be created.
 // The file is replaced atomically, to avoid partial writes.
 //
+// If the file content is already up to date, nothing is done.
+//
 // If configured at s, historic configs are stored as
 // `<dir>/.history/<filename>/0000000042_2026-11-24T13:04:01Z<ext>` when
 // [Store.WriteJSON] is called and the file already exists. The first part
 // is a counter, which is increased with each write and determines the
 // order of the history. <ext> is the extension of the file (e.g. `.json`).
 func (s *Store) WriteJSON(file string, src any) error {
+	var content bytes.Buffer
+	if err := json.NewEncoder(&content).Encode(src); err != nil {
+		return err
+	}
+	if current, err := os.ReadFile(file); err == nil && bytes.Equal(current, content.Bytes()) {
+		return nil
+	}
+
 	configFile, err := renameio.NewPendingFile(file,
 		renameio.WithPermissions(0666), renameio.WithExistingPermissions())
 	if err != nil {
@@ -101,9 +112,7 @@ func (s *Store) WriteJSON(file string, src any) error {
 		_ = configFile.Cleanup()
 	}()
 
-	jsonParser := json.NewEncoder(configFile)
-	err = jsonParser.Encode(src)
-	if err != nil {
+	if _, err = configFile.Write(content.Bytes()); err != nil {
 		return err
 	}
 
