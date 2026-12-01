@@ -1,3 +1,18 @@
+## [3.5.0] - 2026-12-01
+### Added
+- The previous WriteJSON function has been deprecated by a method
+  of the same name on the new Store struct. It stores the history of
+  config files, if configured for it. It leaves the file and its history
+  untouched if the content is unchanged.
+
+### Fixed
+- config: WriteJSON replaces the file atomically, so a crash or power
+  loss during writing no longer leaves an empty or partially written
+  file.
+
+### Changed
+- Updated copyright license and file headers.
+
 ## [3.4.1] - 2026-11-04
 ### Changed
 - Updated copyright license and file headers
