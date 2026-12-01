@@ -13,6 +13,8 @@
 
 package auth
 
+import "slices"
+
 import "github.com/godbus/dbus/v5"
 
 // User type
@@ -22,24 +24,17 @@ type User struct {
 }
 
 // HasRole checks if a user has a role
-func (u User) HasRole(role interface{}) bool {
+func (u User) HasRole(role any) bool {
 	switch role := role.(type) {
 	case []string:
 		for _, userRole := range u.Roles {
-			for _, routeRole := range role {
-				if userRole == routeRole {
-					return true
-				}
-			}
-		}
-		return false
-	case string:
-		for _, roleInRoles := range u.Roles {
-			if roleInRoles == role {
+			if slices.Contains(role, userRole) {
 				return true
 			}
 		}
 		return false
+	case string:
+		return slices.Contains(u.Roles, role)
 	default:
 		return false
 	}

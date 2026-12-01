@@ -49,7 +49,7 @@ func InternalError(err error) *Response {
 }
 
 // NewJSONResponseWithStatus returns JSON response with status
-func NewJSONResponseWithStatus(status int, data interface{}) *Response {
+func NewJSONResponseWithStatus(status int, data any) *Response {
 	res, err := json.Marshal(data)
 	if err != nil {
 		err = fmt.Errorf("unable to marshal data: %v", err)
@@ -64,7 +64,7 @@ func NewJSONResponseWithStatus(status int, data interface{}) *Response {
 }
 
 // NewJSONResponse returns JSON response
-func NewJSONResponse(data interface{}) *Response {
+func NewJSONResponse(data any) *Response {
 	return NewJSONResponseWithStatus(http.StatusOK, data)
 }
 
